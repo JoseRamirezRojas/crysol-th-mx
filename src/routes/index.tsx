@@ -132,7 +132,7 @@ function Index() {
               className="w-full rounded-md bg-accent px-4 py-3 font-semibold uppercase tracking-wide text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
             >
               {status === "grid"
-                ? "Generando cuadícula…"
+                ? "Generando cuadrícula…"
                 : status === "clues"
                   ? "Redactando pistas…"
                   : "Generar crucigrama"}
@@ -150,14 +150,14 @@ function Index() {
               <Metric label="Relleno" value={`${(result.fillRatio * 100).toFixed(1)} %`} />
               <Metric label="Iteraciones" value={String(result.iterations)} />
               <Metric label="Casillas negras" value={`${result.metrics.blackPercentage.toFixed(1)} %`} />
-              <Metric label="Tiempo cuadícula" value={`${result.elapsedMs} ms`} />
+              <Metric label="Tiempo cuadrícula" value={`${result.elapsedMs} ms`} />
             </dl>
           ) : null}
         </section>
 
         <section className="space-y-6">
           <div className="panel p-6">
-            <h2 className="rule-heading pb-2 text-xl font-semibold">Cuadícula</h2>
+            <h2 className="rule-heading pb-2 text-xl font-semibold">Cuadrícula</h2>
             {result ? (
               <div className="mt-5 overflow-x-auto">
                 <div
