@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
 import { generateCluesFn, generateCrosswordFn } from "@/lib/crossword.functions";
+import { CrosswordBackground } from "@/components/CrosswordBackground";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -37,6 +38,10 @@ function Index() {
   const [clues, setClues] = useState<Record<number, string>>({});
   const [status, setStatus] = useState<"idle" | "grid" | "clues">("idle");
   const [error, setError] = useState<string | null>(null);
+  const [cluesMs, setCluesMs] = useState<number | null>(null);
+  const [heapMb, setHeapMb] = useState<number | null>(null);
+
+  const seedCheck = useMemo(() => validateSeed(seedWord, gridSize), [seedWord, gridSize]);
 
   const numbersByCell = useMemo(() => {
     const map = new Map<string, number>();
@@ -55,6 +60,7 @@ function Index() {
     setError(null);
     setResult(null);
     setClues({});
+    setCluesMs(null);
     setStatus("grid");
 
     try {
@@ -65,12 +71,15 @@ function Index() {
       setStatus("clues");
 
       const words = grid.entries.map((entry) => entry.word);
+      const cluesStart = performance.now();
       const generated = await generateClues({ data: { words } });
+      setCluesMs(Math.round(performance.now() - cluesStart));
       const byIndex: Record<number, string> = {};
       for (const entry of grid.entries) {
         byIndex[entry.index] = generated[entry.word] ?? `(${entry.length})`;
       }
       setClues(byIndex);
+      setHeapMb(readHeapMb());
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Error inesperado.");
     } finally {
@@ -80,6 +89,7 @@ function Index() {
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+      <CrosswordBackground />
       <header className="mb-8 text-center">
         <p className="font-mono text-xs uppercase tracking-[0.35em] text-muted-foreground">
           Edición diaria · Motor Trie + IA
@@ -91,7 +101,7 @@ function Index() {
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
-        <section className="panel h-fit p-6">
+        <section className="panel no-print h-fit p-6">
           <h2 className="rule-heading pb-2 text-xl font-semibold">Configuración</h2>
 
           <form onSubmit={handleGenerate} className="mt-5 space-y-5">
@@ -121,14 +131,28 @@ function Index() {
                 onChange={(event) => setSeedWord(event.target.value.toUpperCase())}
                 className="w-full rounded-md border border-input bg-background px-3 py-2 font-mono uppercase tracking-widest outline-none focus:border-ring focus:ring-2 focus:ring-ring/30"
               />
-              <p className="mt-1 text-xs text-muted-foreground">
-                Debe medir entre {gridSize - 2} y {gridSize} letras.
+              <p
+                className={`mt-1 text-xs ${
+                  seedCheck.ok
+                    ? "text-muted-foreground"
+                    : seedWord.length === 0
+                      ? "text-muted-foreground"
+                      : "text-destructive"
+                }`}
+              >
+                {seedCheck.message}
               </p>
+              <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-muted">
+                <div
+                  className={`h-full transition-all ${seedCheck.ok ? "bg-accent" : "bg-destructive/60"}`}
+                  style={{ width: `${Math.min(100, (seedWord.length / Math.max(1, gridSize)) * 100)}%` }}
+                />
+              </div>
             </div>
 
             <button
               type="submit"
-              disabled={status !== "idle"}
+              disabled={status !== "idle" || !seedCheck.ok}
               className="w-full rounded-md bg-accent px-4 py-3 font-semibold uppercase tracking-wide text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
             >
               {status === "grid"
@@ -151,13 +175,29 @@ function Index() {
               <Metric label="Iteraciones" value={String(result.iterations)} />
               <Metric label="Casillas negras" value={`${result.metrics.blackPercentage.toFixed(1)} %`} />
               <Metric label="Tiempo cuadrícula" value={`${result.elapsedMs} ms`} />
+              <Metric
+                label="Tiempo pistas"
+                value={cluesMs === null ? (status === "clues" ? "…" : "n/d") : `${(cluesMs / 1000).toFixed(2)} s`}
+              />
+              <Metric label="Memoria usada" value={heapMb === null ? "n/d" : `${heapMb.toFixed(1)} MB`} />
             </dl>
           ) : null}
         </section>
 
         <section className="space-y-6">
           <div className="panel p-6">
-            <h2 className="rule-heading pb-2 text-xl font-semibold">Cuadrícula</h2>
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="rule-heading flex-1 pb-2 text-xl font-semibold">Cuadrícula</h2>
+              {result ? (
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="no-print rounded-md border border-foreground px-3 py-1.5 text-xs font-semibold uppercase tracking-wide transition-colors hover:bg-foreground hover:text-background"
+                >
+                  Imprimir
+                </button>
+              ) : null}
+            </div>
             {result ? (
               <div className="mt-5 overflow-x-auto">
                 <div
@@ -219,6 +259,23 @@ function Index() {
       </div>
     </main>
   );
+}
+
+function readHeapMb(): number | null {
+  const perf = performance as Performance & { memory?: { usedJSHeapSize: number } };
+  const used = perf.memory?.usedJSHeapSize;
+  return typeof used === "number" ? used / (1024 * 1024) : null;
+}
+
+function validateSeed(seed: string, gridSize: number): { ok: boolean; message: string } {
+  const min = gridSize - 2;
+  if (seed.length === 0) return { ok: false, message: `Escribe una palabra de ${min} a ${gridSize} letras.` };
+  if (!/^[A-ZÑ]+$/.test(seed)) return { ok: false, message: "Solo se permiten letras (A-Z, Ñ), sin tildes ni espacios." };
+  if (seed.length < min)
+    return { ok: false, message: `Faltan ${min - seed.length} letra(s): mínimo ${min}, actual ${seed.length}.` };
+  if (seed.length > gridSize)
+    return { ok: false, message: `Sobran ${seed.length - gridSize} letra(s): máximo ${gridSize}.` };
+  return { ok: true, message: `Longitud válida: ${seed.length} de ${min}–${gridSize} letras.` };
 }
 
 function Metric({ label, value }: { label: string; value: string }) {
