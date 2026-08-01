@@ -41,9 +41,14 @@ export interface CrosswordResult {
   elapsedMs: number;
 }
 
-export function generateCrossword(seedWord: string, gridSize: number): CrosswordResult {
-  const lexicon = getLexicon();
+export function generateCrossword(
+  seedWord: string,
+  gridSize: number,
+  providedLexicon?: Lexicon,
+): CrosswordResult {
+  const lexicon = providedLexicon ?? getLexicon();
   const startTime = Date.now();
+
 
   const engine = new CrosswordEngine(lexicon, {
     size: gridSize,
