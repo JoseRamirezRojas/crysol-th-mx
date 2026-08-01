@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
 import { generateCluesFn, generateCrosswordFn } from "@/lib/crossword.functions";
@@ -15,8 +15,7 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: "CRySOL · Generador de crucigramas crípticos" },
       {
         property: "og:description",
-        content:
-          "Motor de relleno con Trie y pistas crípticas en español generadas por IA, editables en el navegador.",
+        content: "Motor de relleno con Trie y pistas crípticas en español generadas por IA, editables en el navegador.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -89,14 +88,7 @@ function Index() {
         <p className="mt-3 text-muted-foreground">
           Generador inteligente de crucigramas con pistas crípticas en español
         </p>
-        <Link
-          to="/admin"
-          className="mt-3 inline-block text-xs uppercase tracking-wide text-muted-foreground underline underline-offset-4"
-        >
-          Administrar léxico
-        </Link>
       </header>
-
 
       <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
         <section className="panel h-fit p-6">
@@ -104,10 +96,7 @@ function Index() {
 
           <form onSubmit={handleGenerate} className="mt-5 space-y-5">
             <div>
-              <label
-                htmlFor="size"
-                className="mb-1.5 block text-sm font-semibold uppercase tracking-wide"
-              >
+              <label htmlFor="size" className="mb-1.5 block text-sm font-semibold uppercase tracking-wide">
                 Tamaño del crucigrama
               </label>
               <input
@@ -123,10 +112,7 @@ function Index() {
             </div>
 
             <div>
-              <label
-                htmlFor="seed"
-                className="mb-1.5 block text-sm font-semibold uppercase tracking-wide"
-              >
+              <label htmlFor="seed" className="mb-1.5 block text-sm font-semibold uppercase tracking-wide">
                 Palabra semilla
               </label>
               <input
@@ -146,7 +132,7 @@ function Index() {
               className="w-full rounded-md bg-accent px-4 py-3 font-semibold uppercase tracking-wide text-accent-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
             >
               {status === "grid"
-                ? "Generando grilla…"
+                ? "Generando cuadícula…"
                 : status === "clues"
                   ? "Redactando pistas…"
                   : "Generar crucigrama"}
@@ -164,14 +150,14 @@ function Index() {
               <Metric label="Relleno" value={`${(result.fillRatio * 100).toFixed(1)} %`} />
               <Metric label="Iteraciones" value={String(result.iterations)} />
               <Metric label="Casillas negras" value={`${result.metrics.blackPercentage.toFixed(1)} %`} />
-              <Metric label="Tiempo grilla" value={`${result.elapsedMs} ms`} />
+              <Metric label="Tiempo cuadícula" value={`${result.elapsedMs} ms`} />
             </dl>
           ) : null}
         </section>
 
         <section className="space-y-6">
           <div className="panel p-6">
-            <h2 className="rule-heading pb-2 text-xl font-semibold">Grilla</h2>
+            <h2 className="rule-heading pb-2 text-xl font-semibold">Cuadícula</h2>
             {result ? (
               <div className="mt-5 overflow-x-auto">
                 <div
