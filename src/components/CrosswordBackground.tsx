@@ -16,8 +16,8 @@ export function CrosswordBackground() {
       for (let c = 0; c < size; c++) {
         if (r === Math.floor(size / 2) && c > Math.floor(size / 2)) continue;
         if (Math.random() < 0.15) {
-          grid[r][c] = true;
-          grid[size - 1 - r][size - 1 - c] = true;
+          grid[r]![c] = true;
+          grid[size - 1 - r]![size - 1 - c] = true;
         }
       }
     }
@@ -34,7 +34,7 @@ export function CrosswordBackground() {
     svg += `<path d='${pathD}' stroke='rgba(${inkRgb},0.05)' stroke-width='1'/>`;
     for (let r = 0; r < size; r++) {
       for (let c = 0; c < size; c++) {
-        if (!grid[r][c]) continue;
+        if (!grid[r]![c]) continue;
         const opacity = (0.04 + Math.random() * 0.04).toFixed(3);
         svg += `<rect x='${c * cellSize}' y='${r * cellSize}' width='${cellSize}' height='${cellSize}' fill='rgba(${inkRgb},${opacity})'/>`;
       }
