@@ -72,6 +72,15 @@ export class CrosswordEngine {
     this.random = mulberry32(randomSeed ?? Math.floor(Math.random() * 2 ** 32));
   }
 
+  /** Cell accessors keep index reads total under strict index checking. */
+  cell(row: number, col: number): string {
+    return this.grid[row]![col]!;
+  }
+
+  setCell(row: number, col: number, value: string) {
+    this.grid[row]![col] = value;
+  }
+
   resetTemperature() {
     this.currentTemperature = Math.max(this.minTemperature, this.initialTemperature);
   }
@@ -94,7 +103,7 @@ export class CrosswordEngine {
 
   private softmaxPick<T>(candidates: T[], scores: number[]): T | null {
     if (candidates.length === 0) return null;
-    if (candidates.length === 1) return candidates[0];
+    if (candidates.length === 1) return candidates[0]!;
 
     const temp = Math.max(this.minTemperature, this.currentTemperature);
     const scaled = scores.map((score) => score / temp);
@@ -105,29 +114,32 @@ export class CrosswordEngine {
     });
 
     const total = weights.reduce((acc, weight) => acc + weight, 0);
-    if (total <= 0) return candidates[Math.floor(this.random() * candidates.length)];
+    if (total <= 0) return candidates[Math.floor(this.random() * candidates.length)]!;
 
     let threshold = this.random() * total;
     for (let i = 0; i < candidates.length; i++) {
-      threshold -= weights[i];
-      if (threshold <= 0) return candidates[i];
+      threshold -= weights[i]!;
+      if (threshold <= 0) return candidates[i]!;
     }
-    return candidates[candidates.length - 1];
+    return candidates[candidates.length - 1]!;
   }
 
-  selectSlotWord(candidates: string[]) {
+  selectSlotWord(candidates: string[]): string | null {
     if (candidates.length === 0) return null;
-    if (this.selectionMode === "deterministic") return [...candidates].sort()[0];
-    return this.softmaxPick(candidates, candidates.map((word) => word.length));
+    if (this.selectionMode === "deterministic") return [...candidates].sort()[0]!;
+    return this.softmaxPick(
+      candidates,
+      candidates.map((word) => word.length),
+    );
   }
 
-  selectFoundMove(moves: Array<[string, number]>, rowIdx: number) {
+  selectFoundMove(moves: Array<[string, number]>, rowIdx: number): [string, number] | null {
     if (moves.length === 0) return null;
 
     const moveScore = ([word, startCol]: [string, number]) => {
       let newCells = 0;
       for (let i = 0; i < word.length; i++) {
-        if (this.grid[rowIdx][startCol + i] === " ") newCells++;
+        if (this.cell(rowIdx, startCol + i) === " ") newCells++;
       }
       return 2 * newCells + word.length;
     };
@@ -180,24 +192,31 @@ export class CrosswordEngine {
     startCol: number,
     crossChecks: Set<string>[],
   ) {
-    if (currCol >= this.size || this.grid[rowIdx][currCol] === "#") {
-      const leftIsBoundary = startCol === 0 || this.grid[rowIdx][startCol - 1] === "#";
+    if (currCol >= this.size || this.cell(rowIdx, currCol) === "#") {
+      const leftIsBoundary = startCol === 0 || this.cell(rowIdx, startCol - 1) === "#";
       if (node.isTerminal && leftIsBoundary && partialWord.length >= this.minWordLen) {
         this.recordMove(partialWord, startCol);
       }
       return;
     }
 
-    const cell = this.grid[rowIdx][currCol];
-    if (cell !== " " && cell !== "#") {
-      const nextNode = node.children.get(cell);
+    const current = this.cell(rowIdx, currCol);
+    if (current !== " " && current !== "#") {
+      const nextNode = node.children.get(current);
       if (nextNode) {
-        this.extendRight(partialWord + cell, nextNode, currCol + 1, rowIdx, startCol, crossChecks);
+        this.extendRight(
+          partialWord + current,
+          nextNode,
+          currCol + 1,
+          rowIdx,
+          startCol,
+          crossChecks,
+        );
       }
       return;
     }
 
-    const allowed = crossChecks[currCol];
+    const allowed = crossChecks[currCol] ?? LETTERS;
     for (const [char, nextNode] of node.children) {
       if (allowed.has(char)) {
         this.extendRight(partialWord + char, nextNode, currCol + 1, rowIdx, startCol, crossChecks);
@@ -220,32 +239,32 @@ export class CrosswordEngine {
     for (let r = 0; r < size; r++) {
       for (let c = 0; c < size; c++) {
         if (this.random() < p) {
-          this.grid[r][c] = "#";
-          this.grid[size - 1 - r][size - 1 - c] = "#";
+          this.setCell(r, c, "#");
+          this.setCell(size - 1 - r, size - 1 - c, "#");
         }
       }
     }
 
     const openCell = (r: number, c: number) => {
-      if (this.grid[r][c] !== "#") return false;
-      this.grid[r][c] = " ";
+      if (this.cell(r, c) !== "#") return false;
+      this.setCell(r, c, " ");
       const sr = size - 1 - r;
       const sc = size - 1 - c;
-      if (this.grid[sr][sc] === "#") this.grid[sr][sc] = " ";
+      if (this.cell(sr, sc) === "#") this.setCell(sr, sc, " ");
       return true;
     };
 
     const blockCell = (r: number, c: number) => {
-      if (this.grid[r][c] !== " ") return false;
-      this.grid[r][c] = "#";
+      if (this.cell(r, c) !== " ") return false;
+      this.setCell(r, c, "#");
       const sr = size - 1 - r;
       const sc = size - 1 - c;
-      if (this.grid[sr][sc] === " ") this.grid[sr][sc] = "#";
+      if (this.cell(sr, sc) === " ") this.setCell(sr, sc, "#");
       return true;
     };
 
     const ensureMinRunsLine = (idx: number, isRow: boolean) => {
-      const cellAt = (pos: number) => (isRow ? this.grid[idx][pos] : this.grid[pos][idx]);
+      const cellAt = (pos: number) => (isRow ? this.cell(idx, pos) : this.cell(pos, idx));
       const openAt = (pos: number) => (isRow ? openCell(idx, pos) : openCell(pos, idx));
 
       const blockRunIfPossible = (start: number, end: number) => {
@@ -298,15 +317,15 @@ export class CrosswordEngine {
 
           while (need > 0) {
             const candidates: Array<[number, number, number, number, number]> = [];
-            for (const [side, pos] of [
-              ["left", start - 1],
-              ["right", end + 1],
-            ] as Array<[string, number]>) {
+            const sides: Array<[number, number]> = [
+              [0, start - 1],
+              [1, end + 1],
+            ];
+            for (const [sideBias, pos] of sides) {
               const mergedLen = mergedLenIfOpen(pos);
               if (mergedLen === null) continue;
               const exceeds = mergedLen > maxSlotLen ? 1 : 0;
               const borderDistance = Math.min(pos, size - 1 - pos);
-              const sideBias = side === "left" ? 0 : 1;
               candidates.push([exceeds, borderDistance, mergedLen, sideBias, pos]);
             }
 
@@ -314,14 +333,14 @@ export class CrosswordEngine {
 
             candidates.sort((a, b) => {
               for (let i = 0; i < a.length; i++) {
-                if (a[i] !== b[i]) return a[i] - b[i];
+                if (a[i]! !== b[i]!) return a[i]! - b[i]!;
               }
               return 0;
             });
 
-            const [exceeds, , , , chosenPos] = candidates[0];
-            if (exceeds) break;
-            if (!openAt(chosenPos)) break;
+            const best = candidates[0]!;
+            if (best[0]) break;
+            if (!openAt(best[4])) break;
 
             changed = true;
             lineChanged = true;
@@ -357,13 +376,13 @@ export class CrosswordEngine {
     for (let i = 0; i < word.length; i++) {
       const c = startCol + i;
       if (c < 0 || c >= size) continue;
-      if (this.grid[midRow][c] === "#") {
-        this.grid[midRow][c] = " ";
+      if (this.cell(midRow, c) === "#") {
+        this.setCell(midRow, c, " ");
         const sr = size - 1 - midRow;
         const sc = size - 1 - c;
-        if (this.grid[sr][sc] === "#") this.grid[sr][sc] = " ";
+        if (this.cell(sr, sc) === "#") this.setCell(sr, sc, " ");
       }
-      this.grid[midRow][c] = word[i];
+      this.setCell(midRow, c, word[i]!);
     }
     this.usedWords.add(word);
     this.recordPlacement(word, midRow, startCol);
@@ -374,16 +393,20 @@ export class CrosswordEngine {
 
     // 6. Ensure the central row/column contain at least one block.
     const midCol = Math.floor(size / 2);
-    if (!this.grid[midRow].some((cell) => cell === "#")) {
+    let centralRowHasBlock = false;
+    for (let cc = 0; cc < size; cc++) {
+      if (this.cell(midRow, cc) === "#") centralRowHasBlock = true;
+    }
+    if (!centralRowHasBlock) {
       let placed = false;
       for (let cc = 0; cc < size; cc++) {
         if (cc >= startCol && cc < startCol + word.length) continue;
-        if (this.grid[midRow][cc] === " ") {
+        if (this.cell(midRow, cc) === " ") {
           const sr = size - 1 - midRow;
           const sc = size - 1 - cc;
-          if (this.grid[sr][sc] === " ") {
-            this.grid[midRow][cc] = "#";
-            this.grid[sr][sc] = "#";
+          if (this.cell(sr, sc) === " ") {
+            this.setCell(midRow, cc, "#");
+            this.setCell(sr, sc, "#");
             placed = true;
             break;
           }
@@ -392,23 +415,27 @@ export class CrosswordEngine {
       if (!placed) {
         for (let cc = 0; cc < size; cc++) {
           if (cc >= startCol && cc < startCol + word.length) continue;
-          if (this.grid[midRow][cc] === " ") {
-            this.grid[midRow][cc] = "#";
+          if (this.cell(midRow, cc) === " ") {
+            this.setCell(midRow, cc, "#");
             break;
           }
         }
       }
     }
 
-    if (!this.grid.some((row) => row[midCol] === "#")) {
+    let centralColHasBlock = false;
+    for (let rr = 0; rr < size; rr++) {
+      if (this.cell(rr, midCol) === "#") centralColHasBlock = true;
+    }
+    if (!centralColHasBlock) {
       let placed = false;
       for (let rr = 0; rr < size; rr++) {
-        if (this.grid[rr][midCol] === " ") {
+        if (this.cell(rr, midCol) === " ") {
           const sr = size - 1 - rr;
           const sc = size - 1 - midCol;
-          if (this.grid[sr][sc] === " ") {
-            this.grid[rr][midCol] = "#";
-            this.grid[sr][sc] = "#";
+          if (this.cell(sr, sc) === " ") {
+            this.setCell(rr, midCol, "#");
+            this.setCell(sr, sc, "#");
             placed = true;
             break;
           }
@@ -416,8 +443,8 @@ export class CrosswordEngine {
       }
       if (!placed) {
         for (let rr = 0; rr < size; rr++) {
-          if (this.grid[rr][midCol] === " ") {
-            this.grid[rr][midCol] = "#";
+          if (this.cell(rr, midCol) === " ") {
+            this.setCell(rr, midCol, "#");
             break;
           }
         }
@@ -430,19 +457,22 @@ export class CrosswordEngine {
       changed = false;
       for (let r = 0; r < size; r++) {
         for (let c = 0; c < size; c++) {
-          if (this.grid[r][c] !== " ") continue;
-          const neighbors = [
+          if (this.cell(r, c) !== " ") continue;
+          const neighbors: Array<[number, number]> = [
             [r - 1, c],
             [r + 1, c],
             [r, c - 1],
             [r, c + 1],
-          ].filter(([nr, nc]) => nr >= 0 && nr < size && nc >= 0 && nc < size);
-          if (neighbors.length === 0) continue;
-          if (neighbors.every(([nr, nc]) => this.grid[nr][nc] === "#")) {
+          ];
+          const inBounds = neighbors.filter(
+            ([nr, nc]) => nr >= 0 && nr < size && nc >= 0 && nc < size,
+          );
+          if (inBounds.length === 0) continue;
+          if (inBounds.every(([nr, nc]) => this.cell(nr, nc) === "#")) {
             const sr = size - 1 - r;
             const sc = size - 1 - c;
-            this.grid[r][c] = "#";
-            if (this.grid[sr][sc] === " ") this.grid[sr][sc] = "#";
+            this.setCell(r, c, "#");
+            if (this.cell(sr, sc) === " ") this.setCell(sr, sc, "#");
             changed = true;
           }
         }
@@ -456,15 +486,15 @@ export class CrosswordEngine {
   getVerticalSegment(row: number, col: number): [string, string] {
     let up = "";
     let r = row - 1;
-    while (r >= 0 && this.grid[r][col] !== " " && this.grid[r][col] !== "#") {
-      up = this.grid[r][col] + up;
+    while (r >= 0 && this.cell(r, col) !== " " && this.cell(r, col) !== "#") {
+      up = this.cell(r, col) + up;
       r--;
     }
 
     let down = "";
     r = row + 1;
-    while (r < this.size && this.grid[r][col] !== " " && this.grid[r][col] !== "#") {
-      down += this.grid[r][col];
+    while (r < this.size && this.cell(r, col) !== " " && this.cell(r, col) !== "#") {
+      down += this.cell(r, col);
       r++;
     }
     return [up, down];
@@ -473,9 +503,9 @@ export class CrosswordEngine {
   computeRowCrossChecks(rowIdx: number): Set<string>[] {
     const rowChecks: Set<string>[] = [];
     for (let colIdx = 0; colIdx < this.size; colIdx++) {
-      const cell = this.grid[rowIdx][colIdx];
-      if (cell !== " ") {
-        rowChecks.push(new Set([cell]));
+      const current = this.cell(rowIdx, colIdx);
+      if (current !== " ") {
+        rowChecks.push(new Set([current]));
         continue;
       }
 
@@ -496,8 +526,8 @@ export class CrosswordEngine {
 
   placeWord(word: string, rowIdx: number, startCol: number) {
     for (let i = 0; i < word.length; i++) {
-      if (this.grid[rowIdx][startCol + i] === " ") {
-        this.grid[rowIdx][startCol + i] = word[i];
+      if (this.cell(rowIdx, startCol + i) === " ") {
+        this.setCell(rowIdx, startCol + i, word[i]!);
       }
     }
     this.usedWords.add(word);
@@ -512,7 +542,7 @@ export class CrosswordEngine {
   ) {
     const slotLen = endCol - startCol + 1;
     const pattern: string[] = [];
-    for (let c = startCol; c <= endCol; c++) pattern.push(this.grid[rowIdx][c]);
+    for (let c = startCol; c <= endCol; c++) pattern.push(this.cell(rowIdx, c));
     const candidates: string[] = [];
 
     const dfs = (node: TrieNode, pos: number, built: string[]) => {
@@ -525,7 +555,7 @@ export class CrosswordEngine {
       }
 
       const col = startCol + pos;
-      const existing = pattern[pos];
+      const existing = pattern[pos]!;
 
       if (existing !== " " && existing !== "#") {
         const nextNode = node.children.get(existing);
@@ -533,7 +563,7 @@ export class CrosswordEngine {
         return;
       }
 
-      const allowed = rowChecks[col];
+      const allowed = rowChecks[col] ?? LETTERS;
       for (const [char, nextNode] of node.children) {
         if (allowed.has(char)) dfs(nextNode, pos + 1, [...built, char]);
       }
@@ -549,20 +579,20 @@ export class CrosswordEngine {
       let colIdx = 0;
 
       while (colIdx < this.size) {
-        if (this.grid[rowIdx][colIdx] === "#") {
+        if (this.cell(rowIdx, colIdx) === "#") {
           colIdx++;
           continue;
         }
 
         const startCol = colIdx;
-        while (colIdx < this.size && this.grid[rowIdx][colIdx] !== "#") colIdx++;
+        while (colIdx < this.size && this.cell(rowIdx, colIdx) !== "#") colIdx++;
         const endCol = colIdx - 1;
 
         if (endCol - startCol + 1 < this.minWordLen) continue;
 
         let hasBlank = false;
         for (let c = startCol; c <= endCol; c++) {
-          if (this.grid[rowIdx][c] === " ") hasBlank = true;
+          if (this.cell(rowIdx, c) === " ") hasBlank = true;
         }
         if (!hasBlank) continue;
 
@@ -579,20 +609,21 @@ export class CrosswordEngine {
   findAnchors(rowIdx: number) {
     const anchors: number[] = [];
     for (let colIdx = 0; colIdx < this.size; colIdx++) {
-      if (this.grid[rowIdx][colIdx] !== " ") continue;
+      if (this.cell(rowIdx, colIdx) !== " ") continue;
 
       let isAdj = false;
-      for (const [dr, dc] of [
+      const deltas: Array<[number, number]> = [
         [0, 1],
         [0, -1],
         [1, 0],
         [-1, 0],
-      ]) {
+      ];
+      for (const [dr, dc] of deltas) {
         const nr = rowIdx + dr;
         const nc = colIdx + dc;
         if (nr >= 0 && nr < this.size && nc >= 0 && nc < this.size) {
-          const cell = this.grid[nr][nc];
-          if (cell !== " " && cell !== "#") {
+          const neighbor = this.cell(nr, nc);
+          if (neighbor !== " " && neighbor !== "#") {
             isAdj = true;
             break;
           }
@@ -601,9 +632,9 @@ export class CrosswordEngine {
       if (!isAdj) continue;
 
       let left = colIdx;
-      while (left - 1 >= 0 && this.grid[rowIdx][left - 1] !== "#") left--;
+      while (left - 1 >= 0 && this.cell(rowIdx, left - 1) !== "#") left--;
       let right = colIdx;
-      while (right + 1 < this.size && this.grid[rowIdx][right + 1] !== "#") right++;
+      while (right + 1 < this.size && this.cell(rowIdx, right + 1) !== "#") right++;
       if (right - left + 1 < this.minWordLen) continue;
 
       anchors.push(colIdx);
@@ -616,7 +647,7 @@ export class CrosswordEngine {
       Array.from({ length: this.size }, () => " "),
     );
     for (let r = 0; r < this.size; r++) {
-      for (let c = 0; c < this.size; c++) newGrid[c][r] = this.grid[r][c];
+      for (let c = 0; c < this.size; c++) newGrid[c]![r] = this.cell(r, c);
     }
     this.grid = newGrid;
     this.isTransposed = !this.isTransposed;
