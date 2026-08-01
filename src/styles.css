@@ -130,8 +130,8 @@
 
 @media print {
   @page {
-    size: letter portrait;
-    margin: 18mm;
+    size: landscape;
+    margin: 8mm;
   }
 
   body {
@@ -154,61 +154,79 @@
 
   .print-only {
     display: block;
-    font-family: var(--font-display);
-    color: black;
+    font-family: Georgia, "Times New Roman", serif;
+    color: #000;
+  }
+
+  .print-only,
+  .print-only * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    forced-color-adjust: none;
   }
 
   .print-header {
-    margin-bottom: 14mm;
+    text-align: center;
+    margin-bottom: 8px;
   }
 
   .print-title {
     font-weight: 700;
-    font-size: 13pt;
+    font-size: 16px;
   }
 
   .print-sub {
-    font-size: 10pt;
+    font-size: 9px;
   }
 
   .print-grid-wrap {
     display: flex;
     justify-content: center;
-    break-after: page;
   }
 
   .print-grid {
     border-collapse: collapse;
-    border: 2px solid black;
+    margin: 0 auto 10px;
   }
 
   .print-cell {
     position: relative;
-    width: 9mm;
-    height: 9mm;
-    border: 1px solid black;
+    width: 24px;
+    height: 24px;
+    border: 1px solid #111;
     text-align: center;
     vertical-align: middle;
+    font-size: 11px;
+    font-weight: 700;
     padding: 0;
+    overflow: hidden;
   }
 
   .print-block {
-    background-color: black;
+    background: #000 !important;
+    background-color: #000 !important;
+    color: #000 !important;
+    box-shadow: inset 0 0 0 1000px #000;
   }
 
   .print-num {
     position: absolute;
-    top: 0;
-    left: 0.5mm;
-    font-size: 5pt;
+    top: 1px;
+    left: 2px;
+    font-size: 6px;
     line-height: 1.1;
+    font-weight: 400;
     font-family: var(--font-sans);
   }
 
   .print-letter {
-    font-size: 11pt;
-    font-weight: 700;
-    letter-spacing: 0.02em;
+    font-size: 11px;
+  }
+
+  .print-clues-page {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
   }
 
   .print-cluelist {
@@ -216,39 +234,40 @@
   }
 
   .print-cluehead {
-    font-family: var(--font-sans);
-    font-size: 11pt;
-    margin: 0 0 6mm;
-  }
-
-  .print-cluelist + .print-cluelist {
-    margin-top: 10mm;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 12px;
+    margin: 0 0 6px;
+    border-bottom: 1px solid #111;
+    padding-bottom: 4px;
   }
 
   .print-cluetable {
     width: 100%;
     border-collapse: collapse;
-    font-family: var(--font-sans);
-    font-size: 10pt;
+    font-size: 9px;
+    line-height: 1.25;
   }
 
   .print-cluetable td {
-    padding: 0 0 4.5mm;
-    vertical-align: top;
+    padding: 0 0 3px;
+    vertical-align: baseline;
   }
 
   .print-clue-text {
-    width: 62%;
-    padding-right: 8mm;
+    padding-right: 6px;
   }
 
   .print-clue-answer {
-    width: 38%;
-    letter-spacing: 0.04em;
+    width: 1%;
+    white-space: nowrap;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-align: right;
   }
 
   .print-cluetable tr {
     break-inside: avoid;
   }
 }
+
 
