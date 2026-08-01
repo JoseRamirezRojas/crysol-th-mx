@@ -130,7 +130,7 @@
 
 @media print {
   @page {
-    size: landscape;
+    size: portrait;
     margin: 8mm;
   }
 
