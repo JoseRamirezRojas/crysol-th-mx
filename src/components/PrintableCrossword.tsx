@@ -35,8 +35,8 @@ export function PrintableCrossword({
   return (
     <div className="print-only" aria-hidden="true">
       <header className="print-header">
-        <p className="print-title">{title}</p>
-        <p className="print-sub">CRySOL · Crucigrama críptico</p>
+        <p className="print-title">CRySOL · Crucigrama críptico</p>
+        <p className="print-sub">{title}</p>
       </header>
 
       <div className="print-grid-wrap">
