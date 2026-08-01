@@ -141,7 +141,7 @@
   }
 
   .no-print,
-  main > div,
+  main > div:not(.print-only),
   main > header {
     display: none !important;
   }
