@@ -44,6 +44,7 @@ function Index() {
   const [heapMb, setHeapMb] = useState<number | null>(null);
 
   const seedCheck = useMemo(() => validateSeed(seedWord, gridSize), [seedWord, gridSize]);
+  const seedVisual = useMemo(() => seedVisualState(seedWord, gridSize), [seedWord, gridSize]);
 
   const numbersByCell = useMemo(() => {
     const map = new Map<string, number>();
@@ -142,20 +143,10 @@ function Index() {
                 onChange={(event) => setSeedWord(event.target.value.toUpperCase())}
                 className="w-full rounded-md border border-input bg-background px-3 py-2 font-mono uppercase tracking-widest outline-none focus:border-ring focus:ring-2 focus:ring-ring/30"
               />
-              <p
-                className={`mt-1 text-xs ${
-                  seedCheck.ok
-                    ? "text-muted-foreground"
-                    : seedWord.length === 0
-                      ? "text-muted-foreground"
-                      : "text-destructive"
-                }`}
-              >
-                {seedCheck.message}
-              </p>
-              <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-muted">
+              <p className={`mt-1 text-xs ${seedVisual.textClass}`}>{seedCheck.message}</p>
+              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-muted">
                 <div
-                  className={`h-full transition-all ${seedCheck.ok ? "bg-accent" : "bg-destructive/60"}`}
+                  className={`h-full transition-all ${seedVisual.barClass}`}
                   style={{ width: `${Math.min(100, (seedWord.length / Math.max(1, gridSize)) * 100)}%` }}
                 />
               </div>
@@ -287,6 +278,17 @@ function validateSeed(seed: string, gridSize: number): { ok: boolean; message: s
   if (seed.length > gridSize)
     return { ok: false, message: `Sobran ${seed.length - gridSize} letra(s): máximo ${gridSize}.` };
   return { ok: true, message: `Longitud válida: ${seed.length} de ${min}–${gridSize} letras.` };
+}
+
+function seedVisualState(seed: string, gridSize: number): { textClass: string; barClass: string } {
+  const min = gridSize - 2;
+  if (seed.length === 0) return { textClass: "text-muted-foreground", barClass: "bg-muted" };
+  if (!/^[A-ZÑ]+$/.test(seed)) return { textClass: "text-destructive", barClass: "bg-destructive" };
+  if (seed.length > gridSize) return { textClass: "text-destructive", barClass: "bg-destructive" };
+  if (seed.length >= min && seed.length <= gridSize) return { textClass: "text-success", barClass: "bg-success" };
+  const ratio = seed.length / min;
+  if (ratio < 0.5) return { textClass: "text-warning/80", barClass: "bg-warning/60" };
+  return { textClass: "text-warning", barClass: "bg-warning" };
 }
 
 function Metric({ label, value }: { label: string; value: string }) {
