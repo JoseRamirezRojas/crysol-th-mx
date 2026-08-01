@@ -124,30 +124,131 @@
   border-bottom: 2px solid var(--color-foreground);
 }
 
+.print-only {
+  display: none;
+}
+
 @media print {
+  @page {
+    size: letter portrait;
+    margin: 18mm;
+  }
+
   body {
     background-image: none !important;
     background-color: white;
+    color: black;
   }
 
-  .no-print {
+  .no-print,
+  main > div:not(.print-only),
+  main > header {
     display: none !important;
   }
 
   main {
     max-width: none;
     padding: 0;
+    margin: 0;
   }
 
-  .panel {
-    box-shadow: none;
-    border: none;
-    break-inside: avoid;
+  .print-only {
+    display: block;
+    font-family: var(--font-display);
+    color: black;
   }
 
-  textarea {
-    border: none;
-    resize: none;
+  .print-header {
+    margin-bottom: 14mm;
+  }
+
+  .print-title {
+    font-weight: 700;
+    font-size: 13pt;
+  }
+
+  .print-sub {
+    font-size: 10pt;
+  }
+
+  .print-grid-wrap {
+    display: flex;
+    justify-content: center;
+    break-after: page;
+  }
+
+  .print-grid {
+    border-collapse: collapse;
+    border: 2px solid black;
+  }
+
+  .print-cell {
+    position: relative;
+    width: 9mm;
+    height: 9mm;
+    border: 1px solid black;
+    text-align: center;
+    vertical-align: middle;
     padding: 0;
   }
+
+  .print-block {
+    background-color: black;
+  }
+
+  .print-num {
+    position: absolute;
+    top: 0;
+    left: 0.5mm;
+    font-size: 5pt;
+    line-height: 1.1;
+    font-family: var(--font-sans);
+  }
+
+  .print-letter {
+    font-size: 11pt;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .print-cluelist {
+    break-inside: auto;
+  }
+
+  .print-cluehead {
+    font-family: var(--font-sans);
+    font-size: 11pt;
+    margin: 0 0 6mm;
+  }
+
+  .print-cluelist + .print-cluelist {
+    margin-top: 10mm;
+  }
+
+  .print-cluetable {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: var(--font-sans);
+    font-size: 10pt;
+  }
+
+  .print-cluetable td {
+    padding: 0 0 4.5mm;
+    vertical-align: top;
+  }
+
+  .print-clue-text {
+    width: 62%;
+    padding-right: 8mm;
+  }
+
+  .print-clue-answer {
+    width: 38%;
+    letter-spacing: 0.04em;
+  }
+
+  .print-cluetable tr {
+    break-inside: avoid;
+  }
 }
+

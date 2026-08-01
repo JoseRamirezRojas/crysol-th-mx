@@ -3,6 +3,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
 import { generateCluesFn, generateCrosswordFn } from "@/lib/crossword.functions";
 import { CrosswordBackground } from "@/components/CrosswordBackground";
+import { PrintableCrossword } from "@/components/PrintableCrossword";
+
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -90,7 +92,16 @@ function Index() {
   return (
     <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <CrosswordBackground />
+      {result ? (
+        <PrintableCrossword
+          grid={result.grid}
+          entries={result.entries}
+          clues={clues}
+          title={`Semilla: ${seedWord.trim()}`}
+        />
+      ) : null}
       <header className="mb-8 text-center">
+
         {/* <p className="font-mono text-xs uppercase tracking-[0.35em] text-muted-foreground">
           Edición diaria · Motor Trie + IA
         </p> */}
