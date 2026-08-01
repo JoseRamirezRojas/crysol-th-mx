@@ -28,13 +28,16 @@ export const generateCrosswordFn = createServerFn({ method: "POST" })
       );
     }
 
-    const { generateCrossword, getLexicon } = await import("./crossword/generate.server");
-    if (!getLexicon().contains(seedWord)) {
+    const { generateCrossword } = await import("./crossword/generate.server");
+    const { getActiveLexicon } = await import("./crossword/lexicon-store.server");
+    const { lexicon, label } = await getActiveLexicon();
+
+    if (!lexicon.contains(seedWord)) {
       // The word is still usable as a seed; the engine only needs it to fit.
       console.warn(`Seed word not in lexicon: ${seedWord}`);
     }
 
-    return generateCrossword(seedWord, gridSize);
+    return { ...generateCrossword(seedWord, gridSize, lexicon), lexiconLabel: label };
   });
 
 export const generateCluesFn = createServerFn({ method: "POST" })
