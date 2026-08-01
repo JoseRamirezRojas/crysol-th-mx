@@ -1,5 +1,5 @@
-import wordlistText from "./wordlist.txt?raw";
-import { fromText, type Lexicon } from "./lexicon";
+import type { Lexicon } from "./lexicon";
+import { getBundledLexicon } from "./lexicon-store.server";
 import { CrosswordEngine, type Placement } from "./engine";
 
 const SELECTION_MODE = "softmax" as const;
@@ -9,12 +9,10 @@ const COOLING_RATE = 0.97;
 const TARGET_FILL_RATIO = 0.91;
 const MAX_ITERATIONS = 60;
 
-let cachedLexicon: Lexicon | null = null;
-
 export function getLexicon(): Lexicon {
-  if (!cachedLexicon) cachedLexicon = fromText(wordlistText);
-  return cachedLexicon;
+  return getBundledLexicon();
 }
+
 
 export interface GridMetrics {
   totalCells: number;
@@ -43,9 +41,14 @@ export interface CrosswordResult {
   elapsedMs: number;
 }
 
-export function generateCrossword(seedWord: string, gridSize: number): CrosswordResult {
-  const lexicon = getLexicon();
+export function generateCrossword(
+  seedWord: string,
+  gridSize: number,
+  providedLexicon?: Lexicon,
+): CrosswordResult {
+  const lexicon = providedLexicon ?? getLexicon();
   const startTime = Date.now();
+
 
   const engine = new CrosswordEngine(lexicon, {
     size: gridSize,

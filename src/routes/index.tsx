@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
 import { generateCluesFn, generateCrosswordFn } from "@/lib/crossword.functions";
@@ -89,7 +89,14 @@ function Index() {
         <p className="mt-3 text-muted-foreground">
           Generador inteligente de crucigramas con pistas crípticas en español
         </p>
+        <Link
+          to="/admin"
+          className="mt-3 inline-block text-xs uppercase tracking-wide text-muted-foreground underline underline-offset-4"
+        >
+          Administrar léxico
+        </Link>
       </header>
+
 
       <div className="grid gap-6 lg:grid-cols-[380px_1fr]">
         <section className="panel h-fit p-6">
