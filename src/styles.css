@@ -123,3 +123,31 @@
   letter-spacing: -0.01em;
   border-bottom: 2px solid var(--color-foreground);
 }
+
+@media print {
+  body {
+    background-image: none !important;
+    background-color: white;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  main {
+    max-width: none;
+    padding: 0;
+  }
+
+  .panel {
+    box-shadow: none;
+    border: none;
+    break-inside: avoid;
+  }
+
+  textarea {
+    border: none;
+    resize: none;
+    padding: 0;
+  }
+}
