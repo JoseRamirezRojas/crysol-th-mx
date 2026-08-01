@@ -91,9 +91,9 @@ function Index() {
     <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <CrosswordBackground />
       <header className="mb-8 text-center">
-        <!-- <p className="font-mono text-xs uppercase tracking-[0.35em] text-muted-foreground">
+        {/* <p className="font-mono text-xs uppercase tracking-[0.35em] text-muted-foreground">
           Edición diaria · Motor Trie + IA
-        </p> -->
+        </p> */}
         <h1 className="mt-3 font-display text-5xl font-bold tracking-tight sm:text-6xl">CRySOL</h1>
         <p className="mt-3 text-muted-foreground">
           Generador inteligente de crucigramas con pistas crípticas en español
