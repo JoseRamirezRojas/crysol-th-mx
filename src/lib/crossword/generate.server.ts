@@ -21,6 +21,7 @@ export interface GridMetrics {
   freeCells: number;
   blackPercentage: number;
   whitePercentage: number;
+  symmetryPercentage: number;
 }
 
 export interface CrosswordResult {
