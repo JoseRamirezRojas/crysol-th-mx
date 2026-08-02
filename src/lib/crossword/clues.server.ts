@@ -1,4 +1,15 @@
-const CLUE_MODEL = "google/gemini-3.1-pro-preview";
+/** Models the UI can pick for clue writing. Claude is not available on Lovable AI. */
+export const CLUE_MODELS = {
+  "gemini-pro": "google/gemini-3.1-pro-preview",
+  "gemini-flash": "google/gemini-3.6-flash",
+  "gpt-flagship": "openai/gpt-5.6-sol",
+  "gpt-fast": "openai/gpt-5.6-luna",
+} as const;
+
+export type ClueModelKey = keyof typeof CLUE_MODELS;
+
+export const DEFAULT_CLUE_MODEL: ClueModelKey = "gemini-pro";
+
 
 export const CRYPTIC_SYSTEM_PROMPT = `Eres especialista en pistas cripticas de crucigramas en español para una palabra dada. Sabes elegir el wordplay mas adecuado segun la palabra y mantener la pista simple, y tu speech es como el de un hablante nativo.
 
