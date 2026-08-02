@@ -180,7 +180,8 @@ function Index() {
               <Metric label="Relleno" value={`${(result.fillRatio * 100).toFixed(1)} %`} />
               <Metric label="Iteraciones" value={String(result.iterations)} />
               <Metric label="Casillas negras" value={`${result.metrics.blackPercentage.toFixed(1)} %`} />
-              <Metric label="Tiempo cuadrícula" value={`${result.elapsedMs} ms`} />
+              <Metric label="Simetría" value={`${result.metrics.symmetryPercentage.toFixed(1)} %`} />
+              <Metric label="Tiempo cuadrícula" value={gridMs === null ? "n/d" : `${gridMs} ms`} />
               <Metric
                 label="Tiempo pistas"
                 value={cluesMs === null ? (status === "clues" ? "…" : "n/d") : `${(cluesMs / 1000).toFixed(2)} s`}
