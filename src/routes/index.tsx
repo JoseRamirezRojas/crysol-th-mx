@@ -1,7 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
-import { generateCluesFn, generateCrosswordFn } from "@/lib/crossword.functions";
+import {
+  CLUE_MODEL_OPTIONS,
+  generateCluesFn,
+  generateCrosswordFn,
+} from "@/lib/crossword.functions";
 import { CrosswordBackground } from "@/components/CrosswordBackground";
 import { PrintableCrossword } from "@/components/PrintableCrossword";
 
