@@ -42,6 +42,20 @@ export interface CrosswordResult {
   elapsedMs: number;
 }
 
+export function calculateSymmetry(grid: string[][]): number {
+  const size = grid.length;
+  if (size === 0) return 0;
+  let matching = 0;
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      const isBlock1 = grid[r]![c] === "#";
+      const isBlock2 = grid[size - 1 - r]![size - 1 - c] === "#";
+      if (isBlock1 === isBlock2) matching++;
+    }
+  }
+  return (matching / (size * size)) * 100;
+}
+
 export function generateCrossword(
   seedWord: string,
   gridSize: number,
