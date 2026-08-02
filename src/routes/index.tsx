@@ -40,7 +40,9 @@ function Index() {
 
   const [seedWord, setSeedWord] = useState("DISCIPLINA");
   const [gridSize, setGridSize] = useState(11);
-  const [result, setResult] = useState<CrosswordResult | null>(null);
+  const [clueModel, setClueModel] =
+    useState<(typeof CLUE_MODEL_OPTIONS)[number]["key"]>("gemini-pro");
+
   const [clues, setClues] = useState<Record<number, string>>({});
   const [status, setStatus] = useState<"idle" | "grid" | "clues">("idle");
   const [error, setError] = useState<string | null>(null);
