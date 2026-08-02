@@ -197,6 +197,7 @@ export function generateCrossword(
       freeCells,
       blackPercentage: totalCells === 0 ? 0 : (blockedCells / totalCells) * 100,
       whitePercentage: totalCells === 0 ? 0 : (freeCells / totalCells) * 100,
+      symmetryPercentage: calculateSymmetry(engine.grid),
     },
     elapsedMs: Date.now() - startTime,
   };
