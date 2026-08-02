@@ -50,11 +50,7 @@ export const claimAdminFn = createServerFn({ method: "POST" })
 export const getAdminStatusFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data } = await (context.supabase as any).rpc("has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
-    return { isAdmin: Boolean(data) };
+    return { isAdmin: await isAdmin(context as never) };
   });
 
 export const listLexiconsFn = createServerFn({ method: "POST" })
