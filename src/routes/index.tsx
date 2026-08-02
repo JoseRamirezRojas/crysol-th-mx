@@ -41,6 +41,7 @@ function Index() {
   const [status, setStatus] = useState<"idle" | "grid" | "clues">("idle");
   const [error, setError] = useState<string | null>(null);
   const [cluesMs, setCluesMs] = useState<number | null>(null);
+  const [gridMs, setGridMs] = useState<number | null>(null);
   const [heapMb, setHeapMb] = useState<number | null>(null);
 
   const seedCheck = useMemo(() => validateSeed(seedWord, gridSize), [seedWord, gridSize]);
