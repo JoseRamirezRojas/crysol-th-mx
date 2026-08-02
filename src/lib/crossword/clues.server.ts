@@ -210,7 +210,7 @@ export async function generateCluesBatch(
         `\n\nPalabras:\n${wordList}`;
 
       try {
-        const text = await callGateway(apiKey, userMessage);
+        const text = await callGateway(apiKey, model, userMessage);
         const data = parseJsonObject(text);
         const clues: Record<string, string> = {};
         for (const word of chunk) {
