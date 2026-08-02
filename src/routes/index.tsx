@@ -1,7 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useMemo, useState } from "react";
-import { generateCluesFn, generateCrosswordFn } from "@/lib/crossword.functions";
+import {
+  CLUE_MODEL_OPTIONS,
+  generateCluesFn,
+  generateCrosswordFn,
+} from "@/lib/crossword.functions";
 import { CrosswordBackground } from "@/components/CrosswordBackground";
 import { PrintableCrossword } from "@/components/PrintableCrossword";
 
@@ -36,7 +40,11 @@ function Index() {
 
   const [seedWord, setSeedWord] = useState("DISCIPLINA");
   const [gridSize, setGridSize] = useState(11);
+  const [clueModel, setClueModel] =
+    useState<(typeof CLUE_MODEL_OPTIONS)[number]["key"]>("gemini-pro");
   const [result, setResult] = useState<CrosswordResult | null>(null);
+
+
   const [clues, setClues] = useState<Record<number, string>>({});
   const [status, setStatus] = useState<"idle" | "grid" | "clues">("idle");
   const [error, setError] = useState<string | null>(null);
@@ -79,7 +87,7 @@ function Index() {
 
       const words = grid.entries.map((entry) => entry.word);
       const cluesStart = performance.now();
-      const generated = await generateClues({ data: { words } });
+      const generated = await generateClues({ data: { words, model: clueModel } });
       setCluesMs(Math.round(performance.now() - cluesStart));
       const byIndex: Record<number, string> = {};
       for (const entry of grid.entries) {
@@ -155,6 +163,34 @@ function Index() {
                 />
               </div>
             </div>
+
+            <div>
+              <label
+                htmlFor="clue-model"
+                className="mb-1.5 block text-sm font-semibold uppercase tracking-wide"
+              >
+                Modelo para las pistas
+              </label>
+              <select
+                id="clue-model"
+                value={clueModel}
+                onChange={(event) =>
+                  setClueModel(event.target.value as (typeof CLUE_MODEL_OPTIONS)[number]["key"])
+                }
+                className="w-full rounded-md border border-input bg-background px-3 py-2 outline-none focus:border-ring focus:ring-2 focus:ring-ring/30"
+              >
+                {CLUE_MODEL_OPTIONS.map((option) => (
+                  <option key={option.key} value={option.key}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+              <p className="mt-1 text-xs text-muted-foreground">
+                {CLUE_MODEL_OPTIONS.find((option) => option.key === clueModel)?.hint}
+              </p>
+            </div>
+
+
 
             <button
               type="submit"

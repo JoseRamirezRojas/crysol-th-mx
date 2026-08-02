@@ -1,4 +1,15 @@
-const CLUE_MODEL = "google/gemini-3.1-pro-preview";
+/** Models the UI can pick for clue writing. Claude is not available on Lovable AI. */
+export const CLUE_MODELS = {
+  "gemini-pro": "google/gemini-3.1-pro-preview",
+  "gemini-flash": "google/gemini-3.6-flash",
+  "gpt-flagship": "openai/gpt-5.6-sol",
+  "gpt-fast": "openai/gpt-5.6-luna",
+} as const;
+
+export type ClueModelKey = keyof typeof CLUE_MODELS;
+
+export const DEFAULT_CLUE_MODEL: ClueModelKey = "gemini-pro";
+
 
 export const CRYPTIC_SYSTEM_PROMPT = `Eres especialista en pistas cripticas de crucigramas en español para una palabra dada. Sabes elegir el wordplay mas adecuado segun la palabra y mantener la pista simple, y tu speech es como el de un hablante nativo.
 
@@ -71,7 +82,7 @@ function parseJsonObject(text: string): Record<string, string> {
   return data;
 }
 
-async function callGateway(apiKey: string, userMessage: string) {
+async function callChatCompletions(apiKey: string, model: string, userMessage: string) {
   const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
     method: "POST",
     headers: {
@@ -80,7 +91,7 @@ async function callGateway(apiKey: string, userMessage: string) {
       "X-Lovable-AIG-SDK": "fetch",
     },
     body: JSON.stringify({
-      model: CLUE_MODEL,
+      model,
       messages: [
         { role: "system", content: CRYPTIC_SYSTEM_PROMPT },
         { role: "user", content: userMessage },
@@ -100,6 +111,71 @@ async function callGateway(apiKey: string, userMessage: string) {
   return payload.choices?.[0]?.message?.content ?? "";
 }
 
+/** OpenAI models go through the gateway Responses API, which must stream. */
+async function callResponses(apiKey: string, model: string, userMessage: string) {
+  const response = await fetch("https://ai.gateway.lovable.dev/v1/responses", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Lovable-API-Key": apiKey,
+      "X-Lovable-AIG-SDK": "fetch",
+    },
+    body: JSON.stringify({
+      model,
+      instructions: CRYPTIC_SYSTEM_PROMPT,
+      input: userMessage,
+      stream: true,
+      reasoning: { effort: "low", summary: "auto" },
+    }),
+  });
+
+  if (!response.ok || !response.body) {
+    const detail = response.body ? await response.text() : "sin cuerpo de respuesta";
+    throw new Error(`AI gateway ${response.status}: ${detail.slice(0, 300)}`);
+  }
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  let text = "";
+
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split("\n");
+    buffer = lines.pop() ?? "";
+    for (const line of lines) {
+      if (!line.startsWith("data:")) continue;
+      const raw = line.slice(5).trim();
+      if (!raw || raw === "[DONE]") continue;
+      try {
+        const event = JSON.parse(raw) as {
+          type?: string;
+          delta?: string;
+          response?: { output_text?: string };
+        };
+        if (event.type === "response.output_text.delta" && typeof event.delta === "string") {
+          text += event.delta;
+        } else if (event.type === "response.completed" && event.response?.output_text) {
+          if (!text) text = event.response.output_text;
+        }
+      } catch {
+        /* ignore malformed SSE chunk */
+      }
+    }
+  }
+
+  return text;
+}
+
+async function callGateway(apiKey: string, model: string, userMessage: string) {
+  return model.startsWith("openai/")
+    ? callResponses(apiKey, model, userMessage)
+    : callChatCompletions(apiKey, model, userMessage);
+}
+
+
 function fallbackClue(word: string) {
   const fodder = word.toLowerCase();
   if (word.length >= 7) return `Termino con ${fodder} revuelto (${word.length})`;
@@ -111,7 +187,10 @@ function fallbackClue(word: string) {
 export async function generateCluesBatch(
   words: string[],
   apiKey: string,
+  modelKey: ClueModelKey = DEFAULT_CLUE_MODEL,
 ): Promise<Record<string, string>> {
+  const model = CLUE_MODELS[modelKey] ?? CLUE_MODELS[DEFAULT_CLUE_MODEL];
+
   const unique = [...new Set(words.filter(Boolean))];
   if (unique.length === 0) return {};
 
@@ -131,7 +210,7 @@ export async function generateCluesBatch(
         `\n\nPalabras:\n${wordList}`;
 
       try {
-        const text = await callGateway(apiKey, userMessage);
+        const text = await callGateway(apiKey, model, userMessage);
         const data = parseJsonObject(text);
         const clues: Record<string, string> = {};
         for (const word of chunk) {
