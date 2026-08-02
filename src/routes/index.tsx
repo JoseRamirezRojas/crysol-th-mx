@@ -41,6 +41,7 @@ function Index() {
   const [status, setStatus] = useState<"idle" | "grid" | "clues">("idle");
   const [error, setError] = useState<string | null>(null);
   const [cluesMs, setCluesMs] = useState<number | null>(null);
+  const [gridMs, setGridMs] = useState<number | null>(null);
   const [heapMb, setHeapMb] = useState<number | null>(null);
 
   const seedCheck = useMemo(() => validateSeed(seedWord, gridSize), [seedWord, gridSize]);
@@ -64,12 +65,15 @@ function Index() {
     setResult(null);
     setClues({});
     setCluesMs(null);
+    setGridMs(null);
     setStatus("grid");
 
     try {
+      const gridStart = performance.now();
       const grid = await generateCrossword({
         data: { seedWord: seedWord.trim(), gridSize },
       });
+      setGridMs(Math.round(performance.now() - gridStart));
       setResult(grid);
       setStatus("clues");
 
@@ -176,7 +180,8 @@ function Index() {
               <Metric label="Relleno" value={`${(result.fillRatio * 100).toFixed(1)} %`} />
               <Metric label="Iteraciones" value={String(result.iterations)} />
               <Metric label="Casillas negras" value={`${result.metrics.blackPercentage.toFixed(1)} %`} />
-              <Metric label="Tiempo cuadrícula" value={`${result.elapsedMs} ms`} />
+              <Metric label="Simetría" value={`${result.metrics.symmetryPercentage.toFixed(1)} %`} />
+              <Metric label="Tiempo cuadrícula" value={gridMs === null ? "n/d" : `${gridMs} ms`} />
               <Metric
                 label="Tiempo pistas"
                 value={cluesMs === null ? (status === "clues" ? "…" : "n/d") : `${(cluesMs / 1000).toFixed(2)} s`}

@@ -21,6 +21,7 @@ export interface GridMetrics {
   freeCells: number;
   blackPercentage: number;
   whitePercentage: number;
+  symmetryPercentage: number;
 }
 
 export interface CrosswordResult {
@@ -39,6 +40,20 @@ export interface CrosswordResult {
   iterations: number;
   metrics: GridMetrics;
   elapsedMs: number;
+}
+
+export function calculateSymmetry(grid: string[][]): number {
+  const size = grid.length;
+  if (size === 0) return 0;
+  let matching = 0;
+  for (let r = 0; r < size; r++) {
+    for (let c = 0; c < size; c++) {
+      const isBlock1 = grid[r]![c] === "#";
+      const isBlock2 = grid[size - 1 - r]![size - 1 - c] === "#";
+      if (isBlock1 === isBlock2) matching++;
+    }
+  }
+  return (matching / (size * size)) * 100;
 }
 
 export function generateCrossword(
@@ -182,6 +197,7 @@ export function generateCrossword(
       freeCells,
       blackPercentage: totalCells === 0 ? 0 : (blockedCells / totalCells) * 100,
       whitePercentage: totalCells === 0 ? 0 : (freeCells / totalCells) * 100,
+      symmetryPercentage: calculateSymmetry(engine.grid),
     },
     elapsedMs: Date.now() - startTime,
   };
