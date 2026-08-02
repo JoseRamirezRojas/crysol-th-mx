@@ -65,12 +65,15 @@ function Index() {
     setResult(null);
     setClues({});
     setCluesMs(null);
+    setGridMs(null);
     setStatus("grid");
 
     try {
+      const gridStart = performance.now();
       const grid = await generateCrossword({
         data: { seedWord: seedWord.trim(), gridSize },
       });
+      setGridMs(Math.round(performance.now() - gridStart));
       setResult(grid);
       setStatus("clues");
 
