@@ -53,7 +53,7 @@ export async function getActiveLexicon(): Promise<ActiveLexicon> {
     cachedVersionId = version.id;
     return { lexicon: cachedLexicon, source: "uploaded", label: version.original_filename };
   } catch (caught) {
-    console.error("No se pudo cargar el léxico subido:", caught);
+    console.error("No se pudo cargar el léxicon subido:", caught);
     return { lexicon: getBundledLexicon(), source: "bundled", label: "big_DOWL.txt (incluido)" };
   }
 }
