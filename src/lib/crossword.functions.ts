@@ -58,5 +58,6 @@ export const generateCluesFn = createServerFn({ method: "POST" })
     if (!apiKey) throw new Error("Falta LOVABLE_API_KEY en el servidor.");
 
     const { generateCluesBatch } = await import("./crossword/clues.server");
-    return generateCluesBatch(data.words, apiKey);
+    return generateCluesBatch(data.words, apiKey, data.model);
+
   });
