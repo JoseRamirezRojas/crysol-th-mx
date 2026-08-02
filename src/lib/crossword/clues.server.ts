@@ -187,7 +187,10 @@ function fallbackClue(word: string) {
 export async function generateCluesBatch(
   words: string[],
   apiKey: string,
+  modelKey: ClueModelKey = DEFAULT_CLUE_MODEL,
 ): Promise<Record<string, string>> {
+  const model = CLUE_MODELS[modelKey] ?? CLUE_MODELS[DEFAULT_CLUE_MODEL];
+
   const unique = [...new Set(words.filter(Boolean))];
   if (unique.length === 0) return {};
 
