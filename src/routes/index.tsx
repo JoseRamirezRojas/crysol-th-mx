@@ -42,6 +42,8 @@ function Index() {
   const [gridSize, setGridSize] = useState(11);
   const [clueModel, setClueModel] =
     useState<(typeof CLUE_MODEL_OPTIONS)[number]["key"]>("gemini-pro");
+  const [result, setResult] = useState<CrosswordResult | null>(null);
+
 
   const [clues, setClues] = useState<Record<number, string>>({});
   const [status, setStatus] = useState<"idle" | "grid" | "clues">("idle");
