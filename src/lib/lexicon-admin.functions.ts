@@ -9,13 +9,23 @@ const UploadInput = z.object({
 
 const ActivateInput = z.object({ id: z.string().uuid() });
 
-async function assertAdmin(context: { supabase: { rpc: Function }; userId: string }) {
-  const { data, error } = await (context.supabase as any).rpc("has_role", {
-    _user_id: context.userId,
-    _role: "admin",
-  });
+type AuthedContext = { supabase: any; userId: string };
+
+async function isAdmin(context: AuthedContext): Promise<boolean> {
+  const { data, error } = await context.supabase
+    .from("user_roles")
+    .select("id")
+    .eq("user_id", context.userId)
+    .eq("role", "admin")
+    .maybeSingle();
   if (error) throw new Error(error.message);
-  if (!data) throw new Error("Solo un administrador puede modificar el léxico.");
+  return Boolean(data);
+}
+
+async function assertAdmin(context: AuthedContext) {
+  if (!(await isAdmin(context))) {
+    throw new Error("Solo un administrador puede modificar el léxico.");
+  }
 }
 
 /** Grants admin to the first signed-in user when no admin exists yet. */
@@ -40,11 +50,7 @@ export const claimAdminFn = createServerFn({ method: "POST" })
 export const getAdminStatusFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { data } = await (context.supabase as any).rpc("has_role", {
-      _user_id: context.userId,
-      _role: "admin",
-    });
-    return { isAdmin: Boolean(data) };
+    return { isAdmin: await isAdmin(context as never) };
   });
 
 export const listLexiconsFn = createServerFn({ method: "POST" })
