@@ -87,7 +87,7 @@ function Index() {
 
       const words = grid.entries.map((entry) => entry.word);
       const cluesStart = performance.now();
-      const generated = await generateClues({ data: { words } });
+      const generated = await generateClues({ data: { words, model: clueModel } });
       setCluesMs(Math.round(performance.now() - cluesStart));
       const byIndex: Record<number, string> = {};
       for (const entry of grid.entries) {
