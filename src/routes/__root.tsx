@@ -77,21 +77,25 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "CRySOL · Crucigramas crípticos en español" },
+      { title: "CRySOL · Generador de crucigramas crípticos en español" },
       {
         name: "description",
         content:
-          "CRySOL genera crucigramas simétricos en español con pistas crípticas escritas por IA.",
+          "Genera crucigramas simétricos en español con relleno con un Trie y pistas crípticas escritas por IA, editables al instante.",
       },
       { name: "author", content: "CRySOL" },
-      { property: "og:title", content: "CRySOL · Crucigramas crípticos en español" },
+      { property: "og:title", content: "CRySOL · Generador de crucigramas crípticos en español" },
       {
         property: "og:description",
         content:
-          "CRySOL genera crucigramas simétricos en español con pistas crípticas escritas por IA.",
+          "Genera crucigramas simétricos en español con relleno con un Trie y pistas crípticas escritas por IA, editables al instante.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "CRySOL · Generador de crucigramas crípticos en español" },
+      { name: "twitter:description", content: "Genera crucigramas simétricos en español con relleno con un Trie y pistas crípticas escritas por IA, editables al instante." },
+      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/560372d8-513d-4481-bb48-4d8230317040/id-preview-7b089fa4--e0a5022d-ea75-4abc-a8ae-0fbfc2bec50d.lovable.app-1785629158896.png" },
+      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/560372d8-513d-4481-bb48-4d8230317040/id-preview-7b089fa4--e0a5022d-ea75-4abc-a8ae-0fbfc2bec50d.lovable.app-1785629158896.png" },
     ],
     links: [
       {
@@ -104,7 +108,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         rel: "stylesheet",
         href: "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;900&family=Source+Sans+3:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap",
       },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
     ],
   }),
 

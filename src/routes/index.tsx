@@ -13,12 +13,12 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Genera crucigramas simétricos en español con relleno por Trie y pistas crípticas escritas por IA, editables al instante.",
+          "Genera crucigramas simétricos en español con relleno con un Trie y pistas crípticas escritas por IA, editables al instante.",
       },
-      { property: "og:title", content: "CRySOL · Generador de crucigramas crípticos" },
+      { property: "og:title", content: "CRySOL · Generador de crucigramas crípticos en español" },
       {
         property: "og:description",
-        content: "Motor de relleno con Trie y pistas crípticas en español generadas por IA, editables en el navegador.",
+        content: "Genera crucigramas simétricos en español con relleno con un Trie y pistas crípticas escritas por IA, editables al instante.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
