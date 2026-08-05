@@ -1,10 +1,6 @@
 # CRYSOL
 
-hola necesito que me ayudes a hostear una página que ya tengo más o menos desarrollada, el punto importante es que funciona en conjunto a una app de flask python, te paso los archivos más importantes que usa y dime cómo hacemos para tener el deploy lo más pronto posible y sea pública al 100% conservando toda su funcionalidad
-
-This project was built with [Lovable](https://lovable.dev).
-
-**Live app**: https://crysol-th-mx.lovable.app
+hola esta es el repo del proyecto de tesis CRYSOL para actualizar el sitio público en vivo de [crysol.online](www.crysol.online)
 
 ## Build with Lovable
 
