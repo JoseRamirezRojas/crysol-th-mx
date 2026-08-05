@@ -43,42 +43,6 @@
         "outputSchema": null
       },
       {
-        "name": "generate_clues",
-        "title": "Generar pistas crípticas",
-        "description": "Escribe pistas crípticas en español para una lista de palabras (las respuestas del crucigrama), usando el modelo de IA indicado.",
-        "annotations": {
-          "readOnlyHint": true,
-          "openWorldHint": true
-        },
-        "inputSchema": {
-          "$schema": "http://json-schema.org/draft-07/schema#",
-          "type": "object",
-          "properties": {
-            "words": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              },
-              "description": "Palabras/respuestas para las que escribir pistas (máximo 120)."
-            },
-            "model": {
-              "description": "Modelo de IA para redactar las pistas. Por defecto gemini-pro.",
-              "type": "string",
-              "enum": [
-                "gemini-pro",
-                "gemini-flash",
-                "gpt-flagship",
-                "gpt-fast"
-              ]
-            }
-          },
-          "required": [
-            "words"
-          ]
-        },
-        "outputSchema": null
-      },
-      {
         "name": "check_word",
         "title": "Consultar el léxico",
         "description": "Comprueba si una palabra existe en el léxico activo de CRySOL (el diccionario usado para rellenar las cuadrículas).",
