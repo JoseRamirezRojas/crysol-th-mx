@@ -1,0 +1,107 @@
+{
+  "version": 1,
+  "sdk_version": "0.26.1",
+  "path": "/mcp",
+  "auth": {
+    "type": "none"
+  },
+  "mcp": {
+    "server": {
+      "name": "crysol",
+      "version": "0.1.0",
+      "title": "CRYSOL"
+    },
+    "tools": [
+      {
+        "name": "generate_crossword",
+        "title": "Generar crucigrama",
+        "description": "Genera una cuadrícula de crucigrama en español simétrica a partir de una palabra semilla y un tamaño de cuadrícula. Devuelve la cuadrícula, las entradas numeradas y las métricas de relleno y simetría.",
+        "annotations": {
+          "readOnlyHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "seed_word": {
+              "type": "string",
+              "description": "Palabra semilla en español (solo letras A-Z y Ñ)."
+            },
+            "grid_size": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991,
+              "description": "Tamaño de la cuadrícula (entre 3 y 15). La semilla debe medir entre grid_size-2 y grid_size letras."
+            }
+          },
+          "required": [
+            "seed_word",
+            "grid_size"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "generate_clues",
+        "title": "Generar pistas crípticas",
+        "description": "Escribe pistas crípticas en español para una lista de palabras (las respuestas del crucigrama), usando el modelo de IA indicado.",
+        "annotations": {
+          "readOnlyHint": true,
+          "openWorldHint": true
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "words": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Palabras/respuestas para las que escribir pistas (máximo 120)."
+            },
+            "model": {
+              "description": "Modelo de IA para redactar las pistas. Por defecto gemini-pro.",
+              "type": "string",
+              "enum": [
+                "gemini-pro",
+                "gemini-flash",
+                "gpt-flagship",
+                "gpt-fast"
+              ]
+            }
+          },
+          "required": [
+            "words"
+          ]
+        },
+        "outputSchema": null
+      },
+      {
+        "name": "check_word",
+        "title": "Consultar el léxico",
+        "description": "Comprueba si una palabra existe en el léxico activo de CRySOL (el diccionario usado para rellenar las cuadrículas).",
+        "annotations": {
+          "readOnlyHint": true,
+          "idempotentHint": true,
+          "openWorldHint": false
+        },
+        "inputSchema": {
+          "$schema": "http://json-schema.org/draft-07/schema#",
+          "type": "object",
+          "properties": {
+            "word": {
+              "type": "string",
+              "description": "Palabra a consultar (solo letras A-Z y Ñ)."
+            }
+          },
+          "required": [
+            "word"
+          ]
+        },
+        "outputSchema": null
+      }
+    ]
+  }
+}
