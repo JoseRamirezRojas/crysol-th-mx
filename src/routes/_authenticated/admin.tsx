@@ -19,10 +19,10 @@ export const Route = createFileRoute("/_authenticated/admin")({
         content:
           "Sube y activa versiones de big_DOWL.txt para el generador de crucigramas CRySOL sin volver a desplegar.",
       },
-      { property: "og:title", content: "Administrar léxico · CRySOL" },
+      { property: "og:title", content: "Administrar léxicon · CRySOL" },
       {
         property: "og:description",
-        content: "Panel privado de gestión del léxico de CRySOL.",
+        content: "Panel privado de gestión del léxicon de CRySOL.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -87,13 +87,11 @@ function AdminPage() {
     }
     setBusy(true);
     setError(null);
-    setStatus("Subiendo y validando el léxico…");
+    setStatus("Subiendo y validando el léxicon…");
     try {
       const content = await file.text();
       const stored = await uploadLexicon({ data: { filename: file.name, content } });
-      setStatus(
-        `Listo: ${stored.originalFilename} activo con ${stored.wordCount.toLocaleString("es")} palabras.`,
-      );
+      setStatus(`Listo: ${stored.originalFilename} activo con ${stored.wordCount.toLocaleString("es")} palabras.`);
       if (fileRef.current) fileRef.current.value = "";
       await refresh();
     } catch (caught) {
@@ -127,10 +125,8 @@ function AdminPage() {
     <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
       <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-mono text-xs uppercase tracking-[0.35em] text-muted-foreground">
-            CRySOL · Administración
-          </p>
-          <h1 className="mt-2 font-display text-4xl font-bold">Léxico</h1>
+          <p className="font-mono text-xs uppercase tracking-[0.35em] text-muted-foreground">CRySOL · Administración</p>
+          <h1 className="mt-2 font-display text-4xl font-bold">Léxicon</h1>
         </div>
         <div className="flex gap-4 text-sm">
           <Link to="/" className="underline underline-offset-4">
@@ -146,8 +142,7 @@ function AdminPage() {
         <p className="text-sm text-muted-foreground">Verificando permisos…</p>
       ) : !isAdmin ? (
         <p className="panel p-6 text-sm">
-          Esta cuenta no tiene permisos de administrador. El primer usuario registrado obtiene el
-          rol automáticamente.
+          Esta cuenta no tiene permisos de administrador. El primer usuario registrado obtiene el rol automáticamente.
         </p>
       ) : (
         <div className="space-y-6">
@@ -161,9 +156,8 @@ function AdminPage() {
                 className="block w-full text-sm file:mr-4 file:rounded-md file:border file:border-input file:bg-background file:px-3 file:py-2 file:text-sm"
               />
               <p className="text-xs text-muted-foreground">
-                Una palabra por línea. Se normaliza a mayúsculas, se descartan entradas con
-                caracteres no alfabéticos y las de menos de 3 o más de 15 letras. Al subirlo queda
-                activo de inmediato, sin volver a desplegar.
+                Una palabra por línea. Se normaliza a mayúsculas, se descartan entradas con caracteres no alfabéticos y
+                las de menos de 3 o más de 15 letras. Al subirlo queda activo de inmediato, sin volver a desplegar.
               </p>
               <button
                 type="submit"
