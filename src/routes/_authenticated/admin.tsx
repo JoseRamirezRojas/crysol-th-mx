@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import {
   activateLexiconFn,
-  claimAdminFn,
   getAdminStatusFn,
   listLexiconsFn,
   uploadLexiconFn,
@@ -35,7 +34,6 @@ type Version = Awaited<ReturnType<typeof listLexiconsFn>>[number];
 
 function AdminPage() {
   const navigate = useNavigate();
-  const claimAdmin = useServerFn(claimAdminFn);
   const getAdminStatus = useServerFn(getAdminStatusFn);
   const listLexicons = useServerFn(listLexiconsFn);
   const uploadLexicon = useServerFn(uploadLexiconFn);
@@ -61,7 +59,6 @@ function AdminPage() {
     let cancelled = false;
     (async () => {
       try {
-        await claimAdmin({ data: undefined });
         const { isAdmin: admin } = await getAdminStatus({ data: undefined });
         if (cancelled) return;
         setIsAdmin(admin);
@@ -76,7 +73,7 @@ function AdminPage() {
     return () => {
       cancelled = true;
     };
-  }, [claimAdmin, getAdminStatus, refresh]);
+  }, [getAdminStatus, refresh]);
 
   async function handleUpload(event: React.FormEvent) {
     event.preventDefault();
@@ -142,7 +139,7 @@ function AdminPage() {
         <p className="text-sm text-muted-foreground">Verificando permisos…</p>
       ) : !isAdmin ? (
         <p className="panel p-6 text-sm">
-          Esta cuenta no tiene permisos de administrador. El primer usuario registrado obtiene el rol automáticamente.
+          Esta cuenta no tiene permisos de administrador.
         </p>
       ) : (
         <div className="space-y-6">

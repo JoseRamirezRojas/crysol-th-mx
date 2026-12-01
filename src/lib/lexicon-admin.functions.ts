@@ -28,25 +28,6 @@ async function assertAdmin(context: AuthedContext) {
   }
 }
 
-/** Grants admin to the first signed-in user when no admin exists yet. */
-export const claimAdminFn = createServerFn({ method: "POST" })
-  .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { count, error } = await supabaseAdmin
-      .from("user_roles")
-      .select("id", { count: "exact", head: true })
-      .eq("role", "admin");
-    if (error) throw new Error(error.message);
-    if ((count ?? 0) > 0) return { granted: false as const };
-
-    const { error: insertError } = await supabaseAdmin
-      .from("user_roles")
-      .insert({ user_id: context.userId, role: "admin" });
-    if (insertError) throw new Error(insertError.message);
-    return { granted: true as const };
-  });
-
 export const getAdminStatusFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {

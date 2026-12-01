@@ -11,3 +11,4 @@
 
 - Keep clue model IDs, validation, labels, and the default in `src/lib/crossword/clue-models.ts` so UI and server callers cannot drift.
 - Generate clues through the AI Gateway SDK inside server-only code, using each model's supported streaming surface; retain generated model contracts for type safety.
+- Admin endpoints may check existing roles but must never bootstrap administrator privileges from an empty role table; this prevents account creation from granting control of the lexicon.
