@@ -8,6 +8,7 @@ import {
 } from "@/lib/crossword.functions";
 import { CrosswordBackground } from "@/components/CrosswordBackground";
 import { PrintableCrossword } from "@/components/PrintableCrossword";
+import { DEFAULT_CLUE_MODEL } from "@/lib/crossword/clue-models";
 
 
 export const Route = createFileRoute("/")({
@@ -41,7 +42,7 @@ function Index() {
   const [seedWord, setSeedWord] = useState("DISCIPLINA");
   const [gridSize, setGridSize] = useState(11);
   const [clueModel, setClueModel] =
-    useState<(typeof CLUE_MODEL_OPTIONS)[number]["key"]>("gemini-pro");
+    useState<(typeof CLUE_MODEL_OPTIONS)[number]["key"]>(DEFAULT_CLUE_MODEL);
   const [result, setResult] = useState<CrosswordResult | null>(null);
 
 

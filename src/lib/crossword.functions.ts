@@ -1,5 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { clueModelSchema, DEFAULT_CLUE_MODEL } from "./crossword/clue-models";
+export { CLUE_MODEL_OPTIONS } from "./crossword/clue-models";
 
 const GenerateInput = z.object({
   seedWord: z
@@ -10,18 +12,9 @@ const GenerateInput = z.object({
   gridSize: z.number().int().min(3).max(15),
 });
 
-export const CLUE_MODEL_OPTIONS = [
-  { key: "gemini-pro", label: "Gemini 3.1 Pro", hint: "Máxima calidad de wordplay" },
-  { key: "gemini-flash", label: "Gemini 3.6 Flash", hint: "Rápido y económico" },
-  { key: "gpt-flagship", label: "GPT-5.6 Sol", hint: "Razonamiento OpenAI" },
-  { key: "gpt-fast", label: "GPT-5.6 Luna", hint: "OpenAI rápido" },
-] as const;
-
 const CluesInput = z.object({
   words: z.array(z.string().min(1)).min(1).max(120),
-  model: z
-    .enum(["gemini-pro", "gemini-flash", "gpt-flagship", "gpt-fast"])
-    .default("gemini-pro"),
+  model: clueModelSchema.default(DEFAULT_CLUE_MODEL),
 });
 
 
@@ -54,10 +47,7 @@ export const generateCrosswordFn = createServerFn({ method: "POST" })
 export const generateCluesFn = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => CluesInput.parse(data))
   .handler(async ({ data }) => {
-    const apiKey = process.env["LOVABLE_API_KEY"];
-    if (!apiKey) throw new Error("Falta LOVABLE_API_KEY en el servidor.");
-
     const { generateCluesBatch } = await import("./crossword/clues.server");
-    return generateCluesBatch(data.words, apiKey, data.model);
+    return generateCluesBatch(data.words, data.model);
 
   });

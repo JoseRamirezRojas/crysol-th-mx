@@ -6,6 +6,7 @@ import {
   useRouter,
   HeadContent,
   Scripts,
+  type ErrorComponentProps,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
 
@@ -34,7 +35,7 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
@@ -94,8 +95,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:title", content: "CRySOL · Generador de crucigramas crípticos en español" },
       { name: "twitter:description", content: "Genera crucigramas simétricos en español con relleno con un Trie y pistas crípticas escritas por IA, editables al instante." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/560372d8-513d-4481-bb48-4d8230317040/id-preview-7b089fa4--e0a5022d-ea75-4abc-a8ae-0fbfc2bec50d.lovable.app-1785629158896.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/560372d8-513d-4481-bb48-4d8230317040/id-preview-7b089fa4--e0a5022d-ea75-4abc-a8ae-0fbfc2bec50d.lovable.app-1785629158896.png" },
     ],
     links: [
       {
